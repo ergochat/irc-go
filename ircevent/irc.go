@@ -429,12 +429,23 @@ func (irc *Connection) sendInternal(b []byte) (err error) {
 	state := irc.connectionState
 	end := irc.end
 	pwrite := irc.pwrite
+	endClosed := irc.endClosed
 	irc.stateMutex.Unlock()
 
 	// XXX edge case: pwrite and end can both be nil during ConnectionConnecting
 	// of the first Connect() (during the dial, before the socket is open)
 	if state == ConnectionNotStarted || state == ConnectionSleeping ||
 		state == ConnectionStopped || pwrite == nil {
+		return ClientDisconnected
+	}
+
+	// we can also be in a transitional state where endClosed is true
+	// but we didn't transition to ConnectionSleeping yet (because the goroutines
+	// haven't stopped). we need to return an error in this case to avoid
+	// enqueuing a batch callback that will never fire. the <-end case below
+	// almost covers this, except that the pwrite<- case can win the select
+	// instead:
+	if endClosed {
 		return ClientDisconnected
 	}
 
