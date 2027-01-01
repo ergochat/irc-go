@@ -23,6 +23,10 @@ func TestTruncateUTF8(t *testing.T) {
 	assertEqual(TruncateUTF8Safe("\xff\xff\xff\xff\xff\xff", 6), "\xff\xff\xff\xff\xff\xff")
 	// shouldn't truncate the whole string
 	assertEqual(TruncateUTF8Safe("\xff\xff\xff\xff\xff\xff", 5), "\xff\xff")
+
+	// these used to panic!
+	assertEqual(TruncateUTF8Safe("\xff\xff", 1), "")
+	assertEqual(TruncateUTF8Safe("a", 0), "")
 }
 
 func BenchmarkTruncateUTF8Invalid(b *testing.B) {
