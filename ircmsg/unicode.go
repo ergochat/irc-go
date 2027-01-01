@@ -19,7 +19,7 @@ func TruncateUTF8Safe(message string, byteLimit int) (result string) {
 	message = message[:byteLimit]
 	for i := 0; i < (utf8.UTFMax - 1); i++ {
 		r, n := utf8.DecodeLastRuneInString(message)
-		if r == utf8.RuneError && n <= 1 {
+		if r == utf8.RuneError && n <= 1 && len(message) > 0 {
 			message = message[:len(message)-1]
 		} else {
 			break
